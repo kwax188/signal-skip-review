@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+  osrm-signal:
+    image: ghcr.io/project-osrm/osrm-backend
+    command: osrm-routed --algorithm mld /data/map.osrm
+    volumes:
+      - ./osrm-signal:/data
+    # Caddyはdocker composeの内部ネットワーク経由(サービス名"osrm-signal")で接続するため、
+    # ホストポートの公開は不要。デバッグ用にlocalhostだけへ限定して公開している
+    # (0.0.0.0:5000のように外部公開すると、認証なしのルーティングAPIが誰でも叩ける状態になるため厳禁)。
+    ports:
+      - "127.0.0.1:5000:5000"
+    restart: unless-stopped
+
+  # 比較用(任意)。使わないなら削除してOK。
+  osrm-normal:
+    image: ghcr.io/project-osrm/osrm-backend
+    command: osrm-routed --algorithm mld /data/map.osrm
+    volumes:
+      - ./osrm-normal:/data
+    ports:
+      - "127.0.0.1:5001:5000"
+    restart: unless-stopped
+
+  # GitHub PagesはHTTPS配信なので、ブラウザのMixed Content制限により
+  # OSRM側もHTTPSでないとfetchできない。Caddyで自動HTTPS化する。
+  # DOMAINを自分の(サブ)ドメインに変更してから使う。
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+    depends_on:
+      - osrm-signal
+      - osrm-normal
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

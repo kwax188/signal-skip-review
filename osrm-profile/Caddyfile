@@ -1,0 +1,16 @@
+# osrm.example.com / GITHUB_USER.github.io は自分のドメインに置き換える。
+# DNSのAレコードをこのサーバーのIPに向けておけば、Caddyが自動でLet's Encrypt証明書を取得する。
+#
+# Access-Control-Allow-Originは自分のGitHub Pagesのオリジンだけに限定している。
+# ここを"*"にすると、誰でも(他人のサイトからでも)このOSRMサーバーを無断で使えてしまい、
+# VPSのCPU/回線を消費されるリスクがあるため、ワイルドカードは推奨しない。
+
+osrm-signal.example.com {
+  reverse_proxy osrm-signal:5000
+  header Access-Control-Allow-Origin "https://GITHUB_USER.github.io"
+}
+
+osrm-normal.example.com {
+  reverse_proxy osrm-normal:5000
+  header Access-Control-Allow-Origin "https://GITHUB_USER.github.io"
+}

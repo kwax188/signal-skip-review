@@ -1,0 +1,154 @@
+:root{
+  --bg: #12161C;
+  --panel: #1B212B;
+  --panel-2: #232B37;
+  --line: #2E3846;
+  --text: #EDEFF2;
+  --text-dim: #9AA5B1;
+  --amber: #FFB400;
+  --amber-dim: #7A5B12;
+  --teal: #3DDC97;
+  --red: #FF5252;
+  --radius: 18px;
+  font-size: 16px;
+}
+
+*{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html,body{
+  margin:0; padding:0; height:100%; overflow:hidden;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+}
+
+#map{ position:absolute; inset:0; z-index:0; }
+/* 地図タイルを少し暗めに落として夜間/日中どちらでも自光UIが見やすいように */
+.leaflet-tile-pane{ filter: brightness(0.85) saturate(0.9); }
+
+/* ===== 上部バー ===== */
+#top-bar{
+  position:absolute; top:0; left:0; right:0; z-index:1000;
+  display:flex; align-items:center; gap:8px;
+  padding: max(10px, env(safe-area-inset-top)) 10px 10px;
+  background: linear-gradient(to bottom, rgba(18,22,28,0.95), rgba(18,22,28,0));
+}
+#search-wrap{ position:relative; flex:1; }
+#search-input{
+  width:100%; padding:14px 16px; border-radius: 999px; border:1px solid var(--line);
+  background: var(--panel); color: var(--text); font-size: 16px; outline:none;
+}
+#search-input:focus{ border-color: var(--amber); }
+#search-results{
+  position:absolute; top:52px; left:0; right:0;
+  background: var(--panel); border-radius: 14px; overflow:hidden;
+  border:1px solid var(--line); max-height: 40vh; overflow-y:auto;
+  display:none;
+}
+#search-results.show{ display:block; }
+.result-item{ padding:12px 16px; border-bottom:1px solid var(--line); font-size:14px; cursor:pointer; }
+.result-item:last-child{ border-bottom:none; }
+.result-item:active{ background: var(--panel-2); }
+
+.icon-btn{
+  width:48px; height:48px; border-radius:50%;
+  background: var(--panel); border:1px solid var(--line); color: var(--text);
+  font-size:20px; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.icon-btn.danger{ color: var(--red); }
+
+#btn-locate{ position:absolute; right:10px; bottom: calc(env(safe-area-inset-bottom) + 14px); z-index:900; }
+/* シート(比較カード/ナビパネル)表示中は現在地ボタンと重なるので隠す。
+   #btn-locateは#top-barの子でありシートの兄弟ではないためCSSの兄弟結合子では選択できず、
+   JS側でbodyにクラスを付けて制御する(app.js: setSheetOpen)。 */
+body.sheet-open #btn-locate{ display:none; }
+
+/* ===== 下部シート共通 ===== */
+.sheet{
+  position:absolute; left:0; right:0; bottom:0; z-index:1000;
+  background: var(--panel);
+  border-top-left-radius: var(--radius); border-top-right-radius: var(--radius);
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 24px rgba(0,0,0,0.4);
+}
+.sheet.hidden{ display:none; }
+.sheet h2{ margin:0 0 12px; font-size:15px; color: var(--text-dim); font-weight:600; }
+
+/* ===== ルート比較カード ===== */
+.compare-row{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px; border-radius:14px; background: var(--panel-2);
+  margin-bottom:10px; border:2px solid transparent;
+}
+.compare-row.selected{ border-color: var(--amber); }
+.compare-label{ display:flex; align-items:center; gap:10px; font-size:15px; }
+.dot{ width:12px; height:12px; border-radius:50%; display:inline-block; }
+.dot-teal{ background: var(--teal); }
+.dot-amber{ background: var(--amber); }
+.compare-stats{ display:flex; flex-direction:column; align-items:flex-end; gap:2px; font-size:13px; color: var(--text-dim); }
+.compare-stats .stat-dist{ color: var(--text); font-size:16px; font-weight:700; }
+
+.primary-btn{
+  width:100%; padding:16px; border:none; border-radius:14px;
+  background: var(--amber); color:#1A1300; font-size:17px; font-weight:700;
+  margin-top:6px;
+}
+.primary-btn:active{ opacity:0.85; }
+
+/* ===== ナビゲーションパネル ===== */
+#nav-instruction{ display:flex; align-items:center; gap:16px; }
+#nav-arrow{
+  font-size:36px; width:64px; height:64px; flex-shrink:0;
+  background: var(--panel-2); border-radius:16px;
+  display:flex; align-items:center; justify-content:center; color: var(--amber);
+}
+#nav-distance{ font-size:26px; font-weight:800; font-variant-numeric: tabular-nums; }
+#nav-street{ font-size:14px; color: var(--text-dim); margin-top:2px; }
+
+#nav-sub{
+  display:flex; justify-content:space-between; margin-top:14px;
+  padding-top:14px; border-top:1px solid var(--line);
+  font-size:13px; color: var(--text-dim); font-variant-numeric: tabular-nums;
+}
+#nav-signal-count{ color: var(--teal); font-weight:700; }
+
+#nav-controls{ display:flex; gap:10px; margin-top:14px; }
+#nav-controls .icon-btn{ flex:1; width:auto; border-radius:14px; }
+
+/* ===== 設定モーダル ===== */
+dialog#settings-modal{
+  border:none; border-radius: var(--radius); background: var(--panel); color: var(--text);
+  width:min(420px, 92vw); padding:20px; z-index:2000;
+  max-height: 85vh; overflow-y: auto;
+}
+dialog::backdrop{ background: rgba(0,0,0,0.6); }
+dialog label{ display:block; font-size:13px; color: var(--text-dim); margin-top:14px; }
+dialog input[type=text]{
+  width:100%; margin-top:6px; padding:12px; border-radius:10px; border:1px solid var(--line);
+  background: var(--panel-2); color: var(--text); font-size:14px;
+}
+dialog .checkbox-label{ display:flex; align-items:center; gap:8px; font-size:14px; color: var(--text); }
+dialog .checkbox-label input{ width:auto; }
+dialog input[type=range]{ width:100%; accent-color: var(--amber); }
+dialog .hint{ font-size:12px; color: var(--text-dim); line-height:1.6; margin-top:14px; }
+dialog .hint.warn{ color: var(--amber); }
+
+/* ===== トースト ===== */
+#toast{
+  position:absolute; left:50%; top:70px; transform:translateX(-50%);
+  background: var(--panel-2); border:1px solid var(--line); color: var(--text);
+  padding:10px 16px; border-radius:999px; font-size:13px; z-index:3000;
+  max-width: 88vw; text-align:center;
+}
+#toast.hidden{ display:none; }
+
+/* 現在地マーカー */
+.user-marker{
+  width:22px; height:22px; border-radius:50%;
+  background: var(--amber); border:3px solid #12161C;
+  box-shadow: 0 0 0 6px rgba(255,180,0,0.25);
+}
+
+@media (min-width: 640px){
+  .sheet{ max-width:480px; left:50%; transform:translateX(-50%); border-radius: var(--radius); bottom:16px; }
+}

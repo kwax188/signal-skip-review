@@ -1,0 +1,14 @@
+{
+  "name": "シグナルスキップ配達ナビ",
+  "short_name": "シグナルスキップ",
+  "description": "原付・バイク配達向け、信号をなるべく避けるルートで案内するナビ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12161C",
+  "theme_color": "#12161C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

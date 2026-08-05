@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#12161C">
+<title>シグナルスキップ配達ナビ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <!-- 上部バー：目的地検索 + 設定 -->
+  <header id="top-bar">
+    <button id="btn-settings" class="icon-btn" aria-label="設定を開く">⚙</button>
+    <div id="search-wrap">
+      <input id="search-input" type="text" inputmode="search" placeholder="配達先を入力(住所・店名)" autocomplete="off">
+      <div id="search-results"></div>
+    </div>
+    <button id="btn-locate" class="icon-btn" aria-label="現在地に戻る">◎</button>
+  </header>
+
+  <!-- ルート比較カード(候補が出た時だけ表示) -->
+  <section id="compare-card" class="sheet hidden">
+    <h2>ルートを選択</h2>
+    <div class="compare-row" id="opt-signal">
+      <div class="compare-label">
+        <span class="dot dot-teal"></span>
+        <strong>信号回避ルート</strong>
+      </div>
+      <div class="compare-stats">
+        <span class="stat-dist">--</span>
+        <span class="stat-time">--</span>
+        <span class="stat-signals">信号 -- 箇所</span>
+      </div>
+    </div>
+    <div class="compare-row" id="opt-normal">
+      <div class="compare-label">
+        <span class="dot dot-amber"></span>
+        <strong>通常の最短ルート</strong>
+      </div>
+      <div class="compare-stats">
+        <span class="stat-dist">--</span>
+        <span class="stat-time">--</span>
+        <span class="stat-signals">信号 -- 箇所</span>
+      </div>
+    </div>
+    <button id="btn-start-nav" class="primary-btn">このルートで案内開始</button>
+  </section>
+
+  <!-- ナビゲーション中パネル -->
+  <section id="nav-panel" class="sheet hidden">
+    <div id="nav-instruction">
+      <div id="nav-arrow">↑</div>
+      <div id="nav-text">
+        <div id="nav-distance">-- m</div>
+        <div id="nav-street">案内を準備中…</div>
+      </div>
+    </div>
+    <div id="nav-sub">
+      <span id="nav-eta">到着 --:--</span>
+      <span id="nav-remaining">残り -- km</span>
+      <span id="nav-signal-count">信号 --</span>
+    </div>
+    <div id="nav-controls">
+      <button id="btn-mute" class="icon-btn" aria-label="音声のオンオフ">🔊</button>
+      <button id="btn-stop-nav" class="icon-btn danger" aria-label="案内を終了">✕ 終了</button>
+    </div>
+  </section>
+
+  <!-- 設定モーダル -->
+  <dialog id="settings-modal">
+    <h2>設定</h2>
+    <label>
+      信号回避ルート用OSRMサーバーURL
+      <input id="cfg-osrm-signal" type="text" placeholder="https://your-osrm-server.example.com">
+    </label>
+    <label>
+      通常ルート用OSRMサーバーURL(比較用・任意)
+      <input id="cfg-osrm-normal" type="text" placeholder="空欄なら比較表示なし">
+    </label>
+    <label class="checkbox-label">
+      <input id="cfg-voice" type="checkbox" checked>
+      音声案内を使う
+    </label>
+    <label>
+      音量目安 <span id="cfg-volume-val">100%</span>
+      <input id="cfg-volume" type="range" min="0" max="100" value="100">
+    </label>
+    <p class="hint">
+      ※このアプリは通常のGoogleマップでは提供されない「信号を避けるルート計算」を行うため、
+      信号にペナルティを付けた自前のOSRMサーバーが必要です。README.mdを参照してください。
+    </p>
+    <p class="hint warn">
+      ※「通常ルート用OSRMサーバー」に公開デモサーバー等を入力すると、その都度あなたの現在地と
+      目的地がそのサーバーに送信されます。比較しない場合は空欄のままにしてください。
+    </p>
+    <button id="btn-close-settings" class="primary-btn">閉じる</button>
+  </dialog>
+
+  <div id="toast" class="hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
